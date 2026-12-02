@@ -22,15 +22,6 @@ android {
         }
     }
 
-    signingConfigs {
-        create("release") {
-            storeFile = file("release.keystore")
-            storePassword = System.getenv("PLAY_STORE_KEYSTORE_PASSWORD") ?: ""
-            keyAlias = System.getenv("PLAY_STORE_KEY_ALIAS") ?: ""
-            keyPassword = System.getenv("PLAY_STORE_KEY_PASSWORD") ?: ""
-        }
-    }
-
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -38,7 +29,6 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("release")
         }
     }
 
@@ -64,6 +54,13 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+}
+
+// Build both unsigned release formats with: ./gradlew buildReleaseArtifacts
+tasks.register("buildReleaseArtifacts") {
+    group = "build"
+    description = "Builds unsigned release APK and Android App Bundle artifacts."
+    dependsOn("assembleRelease", "bundleRelease")
 }
 
 dependencies {

@@ -1,3 +1,5 @@
+# CardSnap
+
 <p align="center">
   <img src="assets/cardsnap_logo.svg" alt="CardSnap Logo" width="128" height="128">
 </p>
@@ -16,7 +18,7 @@
 
 > **Scan business cards instantly. Extract contacts automatically. Save to your phone in seconds.**
 
-CardSnap is a professional business card scanner built with **native Kotlin** and **Jetpack Compose**. It uses Google's ML Kit for OCR to extract contact details from business card photos, then intelligently parses and saves them to your device contacts.
+CardSnap is a professional business card scanner built with **native Kotlin** and **Jetpack Compose**. It uses Google's ML Kit for OCR to extract contact details from business card photos, then intelligently parses and saves them to your phone.
 
 🌐 **[Try CardSnap](https://crewcircle.github.io/CardScannerApp/)** | [Download APK](https://github.com/crewcircle/CardScannerApp/releases) | [Report Bug](https://github.com/crewcircle/CardScannerApp/issues)
 
@@ -132,19 +134,37 @@ Review the extracted contact details, edit any fields if needed, then save to yo
 - **Android SDK** (compileSdk 35, minSdk 26)
 - **Gradle 8.8**
 
-### Commands
+### Build APK and AAB
 
 ```bash
-# Clone the repository
-git clone https://github.com/crewcircle/CardScannerApp.git
-cd CardScannerApp
+cd android
+./gradlew buildReleaseArtifacts
+```
 
+This produces unsigned release artifacts:
+- APK: `android/app/build/outputs/apk/release/app-release-unsigned.apk`
+- AAB: `android/app/build/outputs/bundle/release/app-release.aab`
+
+### Sign APK and AAB manually
+
+Install Android SDK build-tools (for `apksigner`) and use a JDK (for `jarsigner`). Set the keystore passwords in environment variables; never commit your keystore or passwords:
+
+```bash
+export KEYSTORE_PASSWORD='your-keystore-password'
+export KEY_PASSWORD='your-key-password'
+android/scripts/sign-release-artifacts.sh /path/to/release.keystore your-key-alias
+```
+
+The script verifies signatures and writes signed files to:
+- `android/app/build/outputs/signed/app-release.apk`
+- `android/app/build/outputs/signed/app-release.aab`
+
+### Other commands
+
+```bash
 # Build debug APK
 cd android
 ./gradlew assembleDebug
-
-# Build release APK
-./gradlew assembleRelease
 
 # Run unit tests
 ./gradlew testDebugUnitTest
@@ -152,10 +172,6 @@ cd android
 # Run E2E tests (requires emulator)
 ./gradlew connectedAndroidTest
 ```
-
-### Output
-- Debug APK: `android/app/build/outputs/apk/debug/app-debug.apk`
-- Release APK: `android/app/build/outputs/apk/release/app-release-unsigned.apk`
 
 ---
 
